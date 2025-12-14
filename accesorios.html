@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accesorios Anime</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+<style>
+.cantidad-controls button { width: 32px; }
+.cantidad-controls input { width: 45px; text-align: center; }
+</style>
+</head>
+<body class="bg-dark text-light">
+
+<nav class="navbar navbar-dark navbar-expand-lg bg-dark px-4">
+<a class="navbar-brand" href="catalogo_principal.html">Mi Tienda Anime</a>
+<button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+    <span class="navbar-toggler-icon"></span>
+</button>
+<div class="collapse navbar-collapse" id="nav">
+    <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="mangas.html">Mangas</a></li>
+        <li class="nav-item"><a class="nav-link" href="figuras.html">Figuras</a></li>
+        <li class="nav-item"><a class="nav-link active" href="accesorios.html">Accesorios</a></li>
+        <li class="nav-item"><a class="nav-link" href="posters.html">Posters</a></li>
+        <a href="carrito.html" class="nav-link">
+            Carrito 
+            <span id="carrito-count" style="background:red;color:white;padding:3px 8px;border-radius:50%;font-size:14px;display:none;"></span>
+        </a>
+    </ul>
+</div>
+</nav>
+
+<div class="container py-5">
+<h1 class="text-center mb-4">Accesorios Anime</h1>
+<div id="lista-accesorios" class="row g-4"></div>
+</div>
+
+<!-- carrito.js debe estar primero -->
+<script src="static/js/carrito.js"></script>
+
+<script>
+// Datos de accesorios
+const accesorios = [
+    { id: "acc1", nombre: "Llaveros Naruto", precio: 12000, imagen: "static/img/llavero.png" },
+    { id: "acc2", nombre: "Pulsera Kimetsu", precio: 9000, imagen: "static/img/pulsera.png" },
+    { id: "acc3", nombre: "Mochila Jujutsu", precio: 45000, imagen: "static/img/mochila.png" }
+];
+
+// Mostrar accesorios
+const cont = document.getElementById("lista-accesorios");
+accesorios.forEach(item => {
+    cont.innerHTML += `
+        <div class="col-md-4">
+            <div class="card bg-dark text-light p-3 shadow">
+                <img src="${item.imagen}" class="card-img-top">
+                <div class="card-body">
+                    <h3>${item.nombre}</h3>
+                    <p class="fs-5">$${item.precio.toLocaleString()}</p>
+                    <div class="cantidad-controls d-flex gap-2 mb-2">
+                        <button class="btn btn-outline-secondary" onclick="cambiarCantidad('${item.id}', -1)">−</button>
+                        <input id="cant-${item.id}" type="text" value="1" readonly>
+                        <button class="btn btn-outline-secondary" onclick="cambiarCantidad('${item.id}', 1)">+</button>
+                    </div>
+                    <button class="btn btn-success agregar-carrito w-100 mt-2"
+                        data-id="${item.id}"
+                        data-nombre="${item.nombre}"
+                        data-precio="${item.precio}"
+                        data-imagen="${item.imagen}">
+                        Agregar al carrito
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+});
+
+// Cambiar cantidad
+function cambiarCantidad(id, delta) {
+    const input = document.getElementById("cant-" + id);
+    let cant = parseInt(input.value) + delta;
+    if (cant < 1) cant = 1;
+    input.value = cant;
+}
+
+// Evento delegado: agregar al carrito
+document.addEventListener("click", e => {
+    if (e.target.classList.contains("agregar-carrito")) {
+        const id = e.target.dataset.id;
+        const nombre = e.target.dataset.nombre;
+        const precio = parseInt(e.target.dataset.precio);
+        const imagen = e.target.dataset.imagen;
+        const cantidad = parseInt(document.getElementById("cant-" + id).value);
+
+        // **Usamos la función de carrito.js**
+        agregarCarrito(nombre, id, precio, imagen, cantidad);
+        alert(`${cantidad} x ${nombre} agregado(s) al carrito`);
+    }
+});
+</script>
+
+</body>
+</html>

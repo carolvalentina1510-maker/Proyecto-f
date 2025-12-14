@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tomos - MangaVerse</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        .tomo-box {
+            display: flex;
+            gap: 25px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.15);
+        }
+        .tomo-img {
+            width: 280px;
+            border-radius: 10px;
+        }
+        .tomo-list {
+            flex: 1;
+        }
+        .divider {
+            width: 100%;
+            height: 1px;
+            background: #ddd;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">MangaVerse</a>
+        <a href="catalogo_principal.html" class="btn btn-outline-light">🛒 Carrito</a>
+    </div>
+</nav>
+
+<div class="container mt-4">
+    <h2 id="titulo-anime" class="text-center mb-4"></h2>
+
+    <div class="tomo-box">
+        <!-- IMAGEN ÚNICA IZQUIERDA -->
+        <img id="imagen-anime" class="tomo-img" src="">
+
+        <!-- TOMOS A LA DERECHA -->
+        <div id="contenedor-tomos" class="tomo-list"></div>
+    </div>
+</div>
+
+<script>
+// Base de datos de tomos
+const series = {
+    "Naruto": {
+        imagen: "static/img/naruto.png",
+        tomos: [
+            { tomo: 1, desc: "Naruto comienza su camino ninja con grandes desafíos.", precio: 24000 },
+            { tomo: 2, desc: "El equipo 7 enfrenta su primera misión peligrosa.", precio: 24000 },
+            { tomo: 3, desc: "Inicia el examen Chunin con rivales muy fuertes.", precio: 24000 }
+        ]
+    },
+
+    "Kimetsu": {
+        imagen: "static/img/kimetsu.webp",
+        tomos: [
+            { tomo: 1, desc: "Tanjiro se convierte en cazador de demonios.", precio: 25000 },
+            { tomo: 2, desc: "Nuevas amenazas aparecen mientras protege a Nezuko.", precio: 25000 }
+        ]
+    },
+
+    "Jujutsu": {
+        imagen: "static/img/jujutsu.webp",
+        tomos: [
+            { tomo: 1, desc: "Yuji obtiene el poder de Sukuna y entra a la escuela jujutsu.", precio: 26000 },
+            { tomo: 2, desc: "Niveles altos de maldiciones aparecen en nuevas misiones.", precio: 26000 }
+        ]
+    }
+};
+
+// Capturar anime de la URL
+const params = new URLSearchParams(window.location.search);
+const anime = params.get("anime");
+
+// Poner título
+document.getElementById("titulo-anime").innerText = `Tomos de ${anime}`;
+
+// Poner imagen única del anime
+document.getElementById("imagen-anime").src = series[anime].imagen;
+
+// Mostrar lista de tomos
+let html = "";
+series[anime].tomos.forEach(t => {
+    html += `
+        <div>
+            <h4>Tomo ${t.tomo}</h4>
+            <p>${t.desc}</p>
+            <p class="fw-bold">$${t.precio}</p>
+
+            <div class="d-flex align-items-center mb-2">
+                <button class="btn btn-danger btn-sm" onclick="cambiarCantidad(${t.tomo}, -1)">-</button>
+                <span id="cantidad-${t.tomo}" class="mx-3 fs-5">1</span>
+                <button class="btn btn-success btn-sm" onclick="cambiarCantidad(${t.tomo}, 1)">+</button>
+            </div>
+
+            <button class="btn btn-primary mb-3"
+                onclick="agregarCarrito('${anime}', ${t.tomo}, ${t.precio}, '${series[anime].imagen}')">
+                Agregar al carrito
+            </button>
+
+            <div class="divider"></div>
+        </div>
+    `;
+});
+document.getElementById("contenedor-tomos").innerHTML = html;
+
+// Sistema de cantidades
+function cambiarCantidad(tomo, valor) {
+    let span = document.getElementById("cantidad-" + tomo);
+    let cant = parseInt(span.innerText) + valor;
+    if (cant < 1) cant = 1;
+    span.innerText = cant;
+}
+
+// Guardar en carrito
+function agregarCarrito(anime, tomo, precio, imagen) {
+    const cantidad = parseInt(document.getElementById("cantidad-" + tomo).innerText);
+
+    let carrito = JSON.parse(localStorage.getItem("carritoMV") || "[]");
+
+    const id = anime + "-tomo-" + tomo;
+    let existente = carrito.find(x => x.id === id);
+
+    if (existente) existente.cantidad += cantidad;
+    else carrito.push({ id, anime, tomo, precio, cantidad, imagen });
+
+    localStorage.setItem("carritoMV", JSON.stringify(carrito));
+    alert("Producto agregado al carrito");
+}
+</script>
+
+</body>
+</html>

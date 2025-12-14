@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mangas - Catálogo</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Tu CSS -->
+    <link rel="stylesheet" href="estilos.css">
+
+    <style>
+        .ver-mas-texto { display: none; }
+        .btn-ver-mas { cursor: pointer; color: #6ee7b7; font-weight: bold; }
+        .cantidad-controls button { width: 32px; }
+        .cantidad-controls input { width: 45px; text-align: center; }
+    </style>
+</head>
+
+<body class="bg-dark text-light">
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar navbar-dark navbar-expand-lg bg-dark px-4">
+    <a class="navbar-brand" href="catalogo_principal.html">Mi Tienda Anime</a>
+
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto">
+            <li class="nav-item"><a class="nav-link" href="catalogo_principal.html">Inicio</a></li>
+            <li class="nav-item"><a class="nav-link active" href="mangas.html">Mangas</a></li>
+            <a href="carrito.html" class="nav-link">
+    Carrito 
+    <span id="carrito-count" 
+        style="background:red;color:white;padding:3px 8px;border-radius:50%;font-size:14px;display:none;">
+    </span>
+</a>
+        </ul>
+    </div>
+</nav>
+
+<div class="container py-5">
+
+    <div id="contenido"></div>
+
+</div>
+
+
+<!-- ========================================== -->
+<!-- ================ JAVASCRIPT =============== -->
+<!-- ========================================== -->
+
+<script src="static/js/carrito.js"></script>
+
+<script>
+    document.addEventListener("click", (e) => {
+    if (e.target.classList.contains("agregar-carrito")) {
+
+        const id = e.target.dataset.id;
+        const nombre = e.target.dataset.nombre;
+        const precio = parseInt(e.target.dataset.precio);
+        const imagen = e.target.dataset.imagen;
+        const cantidad = parseInt(document.getElementById("cant-" + id).value);
+
+        // ENVÍO REAL AL CARRITO
+        agregarCarrito(nombre, cantidad, precio, imagen);
+
+        // Opcional: aviso
+        alert("Producto agregado al carrito");
+
+        // Redirigir al carrito (SI QUIERES)
+        // window.location.href = "carrito.html";
+    }
+});
+// ==========================================
+// DATOS DE MANGAS
+// ==========================================
+const MANGAS = {
+    naruto: {
+        nombre: "Naruto",
+        imagen: "static/img/naruto.png",
+        sinopsis_corta: "Naruto Uzumaki, un ninja hiperactivo que sueña con ser Hokage.",
+        sinopsis_larga: "Naruto es un joven ninja que posee al Zorro de Nueve Colas dentro de él...",
+        tomos: [
+            { id: "naruto1", tomo: 1, precio: 35000, imagen: "static/img/naruto3.webp" },
+            { id: "naruto2", tomo: 2, precio: 38000, imagen: "static/img/naruto2.png" },
+            { id: "naruto3", tomo: 3, precio: 42000, imagen: "static/img/naruto.png" }
+        ]
+    },
+
+    kimetsu: {
+        nombre: "Kimetsu no Yaiba",
+        imagen: "static/img/kimetsu.webp",
+        sinopsis_corta: "Tanjiro busca una cura para Nezuko.",
+        sinopsis_larga: "La vida de Tanjiro cambia cuando su familia es asesinada por demonios...",
+        tomos: [
+            { id: "kimetsu1", tomo: 1, precio: 30000, imagen: "static/img/pk.png" },
+            { id: "kimetsu2", tomo: 2, precio: 34000, imagen: "static/img/kimetsu2.webp" },
+            { id: "kimetsu3", tomo: 3, precio: 36000, imagen: "static/img/kimetsu.webp" }
+        ]
+    },
+
+    jujutsu: {
+        nombre: "Jujutsu Kaisen",
+        imagen: "static/img/jujutsu.webp",
+        sinopsis_corta: "Yuji se convierte en recipiente de Sukuna.",
+        sinopsis_larga: "Yuji tras comerse un dedo maldito, se convierte en el recipiente de Sukuna...",
+        tomos: [
+            { id: "jujutsu1", tomo: 1, precio: 32000, imagen: "static/img/jujutsu kaisen.webp" },
+            { id: "jujutsu2", tomo: 2, precio: 35000, imagen: "static/img/jujutsu2.webp" },
+            { id: "jujutsu3", tomo: 3, precio: 39000, imagen: "static/img/jujutsu4.png" }
+        ]
+    }
+};
+
+// ==========================================
+// MOSTRAR CATEGORÍAS
+// ==========================================
+function mostrarCategorias() {
+    let html = `
+        <h1 class="text-center mb-4">Mangas Disponibles</h1>
+        <div class="row g-4">
+    `;
+
+    for (let key in MANGAS) {
+        const m = MANGAS[key];
+
+        html += `
+            <div class="col-md-4">
+                <div class="card bg-dark text-light p-3">
+                    <img src="${m.imagen}" class="card-img-top">
+
+                    <div class="card-body">
+                        <h3>${m.nombre}</h3>
+
+                        <p>${m.sinopsis_corta}</p>
+
+                        <p class="ver-mas-texto">${m.sinopsis_larga}</p>
+
+                        <p class="btn-ver-mas" onclick="toggleVerMas(this)">Ver más</p>
+
+                        <a href="mangas.html?manga=${key}" class="btn btn-primary w-100 mt-3">
+                            Ver productos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    html += "</div>";
+    document.getElementById("contenido").innerHTML = html;
+    manga.tomos.forEach(t => {
+    html += `
+        <div class="col-md-4">
+            <div class="card bg-dark text-light p-3">
+                
+                <img src="${t.imagen}" class="card-img-top">
+
+                <div class="card-body">
+                    <h4>Tomo ${t.tomo}</h4>
+                    <p><strong>Precio:</strong> $${t.precio.toLocaleString()}</p>
+
+                    <!-- CONTROLES - 0 + -->
+                    <div class="cantidad-controls d-flex justify-content-center align-items-center gap-2 mb-2">
+                        <button class="btn btn-outline-secondary" onclick="cambiarCantidad('${t.id}', -1)">−</button>
+                        <input id="cant-${t.id}" type="text" value="1" readonly>
+                        <button class="btn btn-outline-secondary" onclick="cambiarCantidad('${t.id}', 1)">+</button>
+                    </div>
+
+                    <!-- BOTÓN AGREGAR -->
+                    <button class="btn btn-success w-100"
+                        onclick="agregarCarrito(
+                            '${manga.nombre} - Tomo ${t.tomo}',
+                            parseInt(document.getElementById('cant-${t.id}').value),
+                            ${t.precio},
+                            '${t.imagen}'
+                        )">
+                        Agregar al carrito
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    `;
+});
+}
+
+// ==========================================
+// MOSTRAR TOMOS CON - 0 +
+// ==========================================
+function mostrarTomos(id) {
+    
+    const manga = MANGAS[id];
+
+    if (!manga) {
+        document.getElementById("contenido").innerHTML = `<h2>Error: Manga no encontrado</h2>`;
+        return;
+    }
+
+    let html = `
+        <h1 class="text-center mb-4">${manga.nombre} – Tomos</h1>
+
+        <a href="mangas.html" class="btn btn-outline-light mb-4">&larr; Volver a mangas</a>
+
+        <div class="row g-4">
+    `;
+
+    manga.tomos.forEach(t => {
+        html += `
+            <div class="col-md-4">
+                <div class="card bg-dark text-light p-3">
+                    
+                    <img src="${t.imagen}" class="card-img-top">
+
+                    <div class="card-body">
+                        <h4>Tomo ${t.tomo}</h4>
+                        <p><strong>Precio:</strong> $${t.precio.toLocaleString()}</p>
+
+                        <!-- CONTROLES - 0 + -->
+                        <div class="cantidad-controls d-flex justify-content-center align-items-center gap-2 mb-2">
+                            <button class="btn btn-outline-secondary" onclick="cambiarCantidad('${t.id}', -1)">−</button>
+                            <input id="cant-${t.id}" type="text" value="1" readonly>
+                            <button class="btn btn-outline-secondary" onclick="cambiarCantidad('${t.id}', 1)">+</button>
+                        </div>
+
+                        <!-- BOTÓN AGREGAR -->
+                        <button class="btn btn-success w-100 agregar-carrito"
+                            data-id="${t.id}"
+                            data-nombre="${manga.nombre} - Tomo ${t.tomo}"
+                            data-precio="${t.precio}"
+                            data-imagen="${t.imagen}">
+                            Agregar al carrito
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    html += "</div>";
+    document.getElementById("contenido").innerHTML = html;
+}
+
+// ==========================================
+// FUNCIONES - 0 +
+// ==========================================
+function cambiarCantidad(id, delta) {
+    const input = document.getElementById("cant-" + id);
+    let cant = parseInt(input.value) + delta;
+
+    if (cant < 1) cant = 1;
+
+    input.value = cant;
+}
+
+document.addEventListener("click", (e) => {
+    if (e.target.classList.contains("agregar-carrito")) {
+
+        const id = e.target.dataset.id;
+        const nombre = e.target.dataset.nombre;
+        const precio = parseInt(e.target.dataset.precio);
+        const imagen = e.target.dataset.imagen;
+        const cantidad = parseInt(document.getElementById("cant-" + id).value);
+
+        agregarTomo(nombre, id, precio, imagen, cantidad);
+    }
+});
+
+// ==========================================
+// VER MÁS
+// ==========================================
+function toggleVerMas(btn) {
+    const p = btn.previousElementSibling;
+
+    if (p.style.display === "block") {
+        p.style.display = "none";
+        btn.textContent = "Ver más";
+    } else {
+        p.style.display = "block";
+        btn.textContent = "Ver menos";
+    }
+}
+
+// ==========================================
+// CONTROLADOR
+// ==========================================
+const params = new URLSearchParams(window.location.search);
+const mangaID = params.get("manga");
+
+if (mangaID) {
+    mostrarTomos(mangaID);
+} else {
+    mostrarCategorias();
+}
+
+function agregarCarrito(nombre, cantidad, precio, imagen, id) {
+    const carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+
+    // Si ya existe el producto, sumamos la cantidad
+    const productoExistente = carrito.find(item => item.nombre === nombre);
+    if (productoExistente) {
+        productoExistente.cantidad += cantidad;
+    } else {
+        carrito.push({
+            id: id || nombre, // si no tienes id, usa el nombre
+            nombre,
+            precio,
+            imagen,
+            cantidad
+        });
+    }
+
+    // Guardar carrito en localStorage
+    localStorage.setItem("carrito", JSON.stringify(carrito));
+
+    // Alerta opcional
+    alert(`${cantidad} x ${nombre} agregado(s) al carrito`);
+
+    // Actualizar badge del carrito
+    actualizarBadge();
+}
+
+// Función para actualizar el contador del carrito en la navbar
+function actualizarBadge() {
+    const carrito = JSON.parse(localStorage.getItem("carrito")) || [];
+    const totalCantidad = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+    const badge = document.getElementById("carrito-count");
+    if (totalCantidad > 0) {
+        badge.textContent = totalCantidad;
+        badge.style.display = "inline-block";
+    } else {
+        badge.style.display = "none";
+    }
+}
+
+// Llamar al cargar la página para actualizar badge
+document.addEventListener("DOMContentLoaded", actualizarBadge);
+</script>
+
+</body>
+</html>
